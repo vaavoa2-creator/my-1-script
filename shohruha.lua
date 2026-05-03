@@ -5,7 +5,7 @@
 --]]
 
 -- 1. Подключаем РАБОЧУЮ библиотеку Rayfield
-local Rayfield = loadstring(game:HttpGet('https://raw.githubusercontent.com/REDzHUB/Rayfield/main/Init.lua'))()
+local Library = loadstring(game:HttpGet("https://raw.githubusercontent.com/J0se-j/My-Lua-Library/refs/heads/main/Booting-the-library.lua"))()
 
 -- 2. Основные переменные
 local player = game.Players.LocalPlayer
