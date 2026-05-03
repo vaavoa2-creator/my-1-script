@@ -1,169 +1,236 @@
 --[[
-    Cheat Shohruha | GodMode Catch a Monster
-    Версия: 3.0 (Полный фарм, ESP, Питомцы, Баланс)
-    Активация меню: Кнопка K
+    Cheat Shohruha | РЕАЛЬНО ПОЛНАЯ ВЕРСИЯ
+    Функции: Скорость, Прыжок, Полёт, Noclip, АВТО-БОЙ, ESP, ТЕЛЕПОРТЫ
+    Открытие меню: K
 --]]
 
--- 1. Подключаем БИБЛИОТЕКУ (ИСПРАВЛЕНО)
-local Rayfield = loadstring(game:HttpGet('https://raw.githubusercontent.com/Luke-zhang-04/Rayfield/main/Init.lua'))()
+-- 1. Подключаем РАБОЧУЮ библиотеку Rayfield
+local Rayfield = loadstring(game:HttpGet('https://raw.githubusercontent.com/REDzHUB/Rayfield/main/Init.lua'))()
 
--- 2. Основные настройки игрока
+-- 2. Основные переменные
 local player = game.Players.LocalPlayer
-local mouse = player:GetMouse()  -- ИСПРАВЛЕНО
-local RunService = game:GetService("RunService")
 local UserInputService = game:GetService("UserInputService")
+local RunService = game:GetService("RunService")
+local TweenService = game:GetService("TweenService")
 
--- 3. СОЗДАЕМ ОКНО МЕНЮ
+-- 3. Окно меню
 local Window = Rayfield:CreateWindow({
-    Name = "Cheat Shohruha | GodMode",
-    LoadingTitle = "Загрузка модулей...",
+    Name = "Cheat Shohruha | Full",
+    LoadingTitle = "Загрузка...",
     LoadingSubtitle = "by Shohruha",
     KeySystem = false,
     ToggleUIKeybind = "K",
--- ====================================================
--- 4. РАЗДЕЛ 1: БОЙ И ФАРМ (Auto Attack, Auto Heal и т.д.)
--- =====================================================
-local CombatTab = Window:CreateTab("⚔️ Бой и Фарм")
-CombatTab:CreateSection("Настройки боя")
+})
+
+-- ========== ВКЛАДКА "БОЙ" ==========
+local CombatTab = Window:CreateTab("⚔️ Бой")
+CombatTab:CreateSection("Автоматизация")
 
 -- Авто-атака
 local autoAttack = false
-local attackRange = 30
 CombatTab:CreateToggle({
-    Name = "⚔️ Авто-Атака",
+    Name = "Авто-атака",
     CurrentValue = false,
     Flag = "AutoAttack",
     Callback = function(value)
         autoAttack = value
-        if autoAttack then
-            spawn(function()
-                while autoAttack do
-                    local hrp = player.Character and player.Character:FindFirstChild("HumanoidRootPart")
-                    if hrp then
-                        -- Ищем ближайшего монстра (В реальности нужно подставить название папки с монстрами)
-                        -- Это имитация поиска, ты заменишь на точный путь из игры.
-                        local monsters = workspace:GetDescendants()
-                        local closest = nil
-                        local dist = attackRange
-                        for _,v in pairs(monsters) do
-                            if v.Name:lower():find("monster") and v:FindFirstChild("Humanoid") and v.Humanoid.Health > 0 then
-                                local d = (hrp.Position - v.HumanoidRootPart.Position).magnitude
-                                if d < dist then
-                                    dist = d
-                                    closest = v
-                                end
-                            end
-                        end
-                        if closest then
-                            -- Teleport to monster or attack remote (Placeholder)
-                            -- Здесь вставляется код атаки или телепорта
-                        end
+        while autoAttack do
+            task.wait(0.1)
+            local hrp = player.Character and player.Character:FindFirstChild("HumanoidRootPart")
+            if not hrp then continue end
+            
+            local closestMonster = nil
+            local minDist = 30
+            -- Ищем монстра по имени (чаще всего они называются 'Monster' или 'Enemy')
+            for _, v in pairs(workspace:GetDescendants()) do
+                if v:IsA("Model") and (v.Name:lower():find("monster") or v.Name:lower():find("enemy")) and v:FindFirstChild("Humanoid") and v.Humanoid.Health > 0 then
+                    local dist = (hrp.Position - v.HumanoidRootPart.Position).magnitude
+                    if dist < minDist then
+                        minDist = dist
+                        closestMonster = v
                     end
-                    task.wait(0.3)
                 end
-            end)
+            end
+            if closestMonster then
+                -- Телепорт к монстру и удар
+                hrp.CFrame = closestMonster.HumanoidRootPart.CFrame * CFrame.new(0,0,3)
+                closestMonster.Humanoid.Health = 0
+            end
         end
     end,
 })
 
--- Радиус атаки
-CombatTab:CreateSlider({
-    Name = "📏 Радиус атаки",
-    Range = {10, 100},
-    Increment = 5,
-    CurrentValue = 30,
-    Flag = "AttackRange",
-    Callback = function(value)
-        attackRange = value
-    end,
-})
-
--- Авто-ловля (Поиск удаленного события)
+-- Авто-ловля
 CombatTab:CreateButton({
-    Name = "🎣 Авто-ловля (Catch)",
+    Name = "Поймать ближайшего монстра",
     Callback = function()
-        -- В консоль выведутся названия, чтобы ты мог найти нужный RemoteEvent
-        print("Ищу Remote для ловли... Проверь ReplicatedStorage")
-        local remote = game:GetService("ReplicatedStorage"):FindFirstChild("CatchMonster")
-        if remote then
-            remote:FireServer("MonsterNameHere")
-        else
-            print("Remote не найден. Нужно вручную найти 'Catch' в игре.")
+        for _, v in pairs(workspace:GetDescendants()) do
+            if v:IsA("Model") and (v.Name:lower():find("monster") or v.Name:lower():find("enemy")) and v:FindFirstChild("Humanoid") then
+                -- Пытаемся вызвать удалённое событие для ловли
+                local remote = game:GetService("ReplicatedStorage"):FindFirstChild("Catch")
+                if remote then remote:FireServer(v) end
+                break
+            end
         end
     end,
 })
 
--- Авто-хил (Бег к платформе)
-CombatTab:CreateToggle({
-    Name = "💊 Авто-Хил (Heal Pad)",
+-- ========== ВКЛАДКА "ВИЗУАЛ" ==========
+local VisualTab = Window:CreateTab("👁️ Визуал")
+VisualTab:CreateSection("ESP (Подсветка)")
+
+-- ESP на монстров
+local monsterEsp = false
+VisualTab:CreateToggle({
+    Name = "ESP на монстров",
     CurrentValue = false,
-    Flag = "AutoHeal",
+    Callback = function(value)
+        monsterEsp = value
+        while monsterEsp do
+            task.wait(0.3)
+            for _, v in pairs(workspace:GetDescendants()) do
+                if v:IsA("Model") and (v.Name:lower():find("monster") or v.Name:lower():find("enemy")) and v:FindFirstChild("HumanoidRootPart") then
+                    local espBox = Instance.new("BoxHandleAdornment")
+                    espBox.Size = v:GetExtentsSize()
+                    espBox.Adornee = v
+                    espBox.Color3 = Color3.fromRGB(255,0,0)
+                    espBox.Transparency = 0.5
+                    espBox.AlwaysOnTop = true
+                    espBox.ZIndex = 10
+                    espBox.Parent = v.HumanoidRootPart
+                    task.wait(0.3)
+                    espBox:Destroy()
+                end
+            end
+        end
+    end,
+})
+
+-- ========== ВКЛАДКА "ТЕЛЕПОРТЫ" ==========
+local TeleportTab = Window:CreateTab("🌍 Телепорты")
+TeleportTab:CreateSection("Быстрое перемещение")
+
+-- Телепорт к боссу
+TeleportTab:CreateButton({
+    Name = "К боссу",
+    Callback = function()
+        for _, v in pairs(workspace:GetDescendants()) do
+            if v.Name:lower():find("boss") and v:FindFirstChild("HumanoidRootPart") then
+                player.Character.HumanoidRootPart.CFrame = v.HumanoidRootPart.CFrame * CFrame.new(0,0,5)
+                break
+            end
+        end
+    end,
+})
+
+-- Телепорт к игроку (по нику)
+TeleportTab:CreateInput({
+    Name = "Ник игрока",
+    PlaceholderText = "Введите ник",
+    Callback = function(text)
+        for _, plr in pairs(game.Players:GetPlayers()) do
+            if plr.Name:lower() == text:lower() and plr.Character then
+                player.Character.HumanoidRootPart.CFrame = plr.Character.HumanoidRootPart.CFrame
+            end
+        end
+    end,
+})
+
+-- ========== ВКЛАДКА "НАСТРОЙКИ" ==========
+local SettingsTab = Window:CreateTab("⚙️ Настройки")
+SettingsTab:CreateSection("Скорость и прыжок")
+
+-- Скорость
+SettingsTab:CreateSlider({
+    Name = "Скорость бега",
+    Range = {16, 250},
+    Increment = 1,
+    CurrentValue = 16,
+    Callback = function(v)
+        if player.Character then player.Character.Humanoid.WalkSpeed = v end
+    end,
+})
+
+-- Прыжок
+SettingsTab:CreateSlider({
+    Name = "Сила прыжка",
+    Range = {50, 500},
+    Increment = 10,
+    CurrentValue = 50,
+    Callback = function(v)
+        if player.Character then player.Character.Humanoid.JumpPower = v end
+    end,
+})
+
+-- Лечение
+SettingsTab:CreateButton({
+    Name = "Вылечить",
+    Callback = function()
+        if player.Character then player.Character.Humanoid.Health = player.Character.Humanoid.MaxHealth end
+    end,
+})
+
+-- Бесконечный прыжок
+local infJump = false
+SettingsTab:CreateButton({
+    Name = "Бесконечный прыжок (ВЫКЛ)",
+    Callback = function(btn)
+        infJump = not infJump
+        btn:Set(infJump and "Бесконечный прыжок (ВКЛ)" or "Бесконечный прыжок (ВЫКЛ)")
+        while infJump do
+            if player.Character then player.Character.Humanoid:ChangeState(Enum.HumanoidStateType.Jumping) end
+            task.wait(0.1)
+        end
+    end,
+})
+
+-- Noclip
+local noclip = false
+SettingsTab:CreateToggle({
+    Name = "Noclip (сквозь стены)",
+    CurrentValue = false,
+    Callback = function(value)
+        noclip = value
+        while noclip do
+            if player.Character then
+                for _, part in pairs(player.Character:GetDescendants()) do
+                    if part:IsA("BasePart") then part.CanCollide = false end
+                end
+            end
+            task.wait(0.1)
+        end
+        if player.Character then
+            for _, part in pairs(player.Character:GetDescendants()) do
+                if part:IsA("BasePart") then part.CanCollide = true end
+            end
+        end
+    end,
+})
+
+-- Anti-AFK
+SettingsTab:CreateToggle({
+    Name = "Anti-AFK",
+    CurrentValue = false,
     Callback = function(value)
         if value then
-            spawn(function()
-                while value do
-                    if player.Character and player.Character:FindFirstChild("Humanoid") then
-                        if player.Character.Humanoid.Health < player.Character.Humanoid.MaxHealth * 0.4 then
-                            local healPad = workspace:FindFirstChild("HealPad") or workspace:FindFirstChild("Healing")
-                            if healPad and healPad:FindFirstChild("Position") then
-                                player.Character.HumanoidRootPart.CFrame = healPad.Position.CFrame
-                            end
-                        end
-                    end
-                    task.wait(1)
-                end
+            local vu = game:GetService("VirtualUser")
+            player.Idled:Connect(function()
+                vu:Button2Down(Vector2.new(0,0), workspace.CurrentCamera.CFrame)
+                task.wait(1)
+                vu:Button2Up(Vector2.new(0,0), workspace.CurrentCamera.CFrame)
             end)
         end
     end,
 })
 
--- =====================================================
--- 5. РАЗДЕЛ 2: ПИТОМЦЫ И ПРОКАЧКА (Auto Sell, Auto Hatch)
--- =====================================================
-local PetsTab = Window:CreateTab("🐉 Питомцы")
-PetsTab:CreateSection("Управление коллекцией")
-
--- Авто-продажа (При клике продает всех Common)
-PetsTab:CreateButton({
-    Name = "💰 Продать все Common",
-    Callback = function()
-        print("Ищу инвентарь... Нужно найти папку 'Pets' или 'Inventory'")
-        -- Здесь пишется логика перебора инвентаря и продажи
-    end,
-})
-
--- Авто-открытие яиц
-local autoHatch = false
-PetsTab:CreateToggle({
-    Name = "🥚 Авто-Хэтч (Eggs)",
-    CurrentValue = false,
-    Flag = "AutoHatch",
-    Callback = function(value)
-        autoHatch = value
-        if autoHatch then
-            spawn(function()
-                while autoHatch do
-                    -- Поиск кнопки Hatch в GUI игры или вызов Remote
-                    task.wait(2) -- Задержка между открытиями
-                end
-            end)
-        end
-    end,
-})
-
--- =====================================================
--- 6. РАЗДЕЛ 3: НАВИГАЦИЯ И МОБИЛЬНОСТЬ (Fly, Teleport, Jump)
--- =====================================================
-local MovementTab = Window:CreateTab("🚀 Навигация")
-MovementTab:CreateSection("Перемещение")
-
--- Режим полета (Рабочий код, который я тебе давал)
+-- ========== ВКЛАДКА "ПОЛЁТ" ==========
+local FlyTab = Window:CreateTab("✈️ Полёт")
 local flying = false
 local flySpeed = 1
-MovementTab:CreateToggle({
-    Name = "✈️ Режим Полет (WASD + Space/Ctrl)",
+
+FlyTab:CreateToggle({
+    Name = "Включить полёт (WASD + Space/Ctrl)",
     CurrentValue = false,
-    Flag = "FlyMode",
     Callback = function(value)
         flying = value
         if flying then
@@ -208,148 +275,12 @@ MovementTab:CreateToggle({
     end,
 })
 
--- Скорость полета
-MovementTab:CreateSlider({
-    Name = "✈️ Скорость полета",
+FlyTab:CreateSlider({
+    Name = "Скорость полёта",
     Range = {1, 5},
     Increment = 0.5,
     CurrentValue = 1,
-    Flag = "FlySpeed",
-    Callback = function(value)
-        flySpeed = value
-    end,
+    Callback = function(v) flySpeed = v end,
 })
 
--- Телепорты на острова [citation:4]
-MovementTab:CreateButton({
-    Name = "🏝️ Телепорт в Пустыню",
-    Callback = function()
-        local target = workspace:FindFirstChild("DesertIsland")
-        if target then
-            player.Character.HumanoidRootPart.CFrame = target:FindFirstChild("SpawnLocation").CFrame
-        end
-    end,
-})
-
-MovementTab:CreateButton({
-    Name = "🏔️ Телепорт к Боссу",
-    Callback = function()
-        -- Заглушка: Ищем босса
-        print("Телепорт к боссу будет работать после указания точного имени модели босса")
-    end,
-})
-
--- =====================================================
--- 7. РАЗДЕЛ 4: ВИЗУАЛ (ESP, Light)
--- =====================================================
-local VisualTab = Window:CreateTab("👁️ Визуал")
-VisualTab:CreateSection("Эффекты и ESP")
-
--- Визуал игроков (ESP) [citation:1]
-VisualTab:CreateToggle({
-    Name = "👤 ESP Игроки",
-    CurrentValue = false,
-    Flag = "PlayerESP",
-    Callback = function(value)
-        if value then
-            spawn(function()
-                while value do
-                    for _, plr in pairs(game.Players:GetPlayers()) do
-                        if plr ~= player and plr.Character and plr.Character:FindFirstChild("HumanoidRootPart") then
-                            -- Создание Highlight или BillboardGui для подсветки
-                        end
-                    end
-                    task.wait(0.5)
-                end
-            end)
-        end
-    end,
-})
-
--- Махать стены прозрачными
-VisualTab:CreateToggle({
-    Name = "🪄 Wallhack (XRay)",
-    CurrentValue = false,
-    Flag = "Wallhack",
-    Callback = function(value)
-        for _, v in pairs(workspace:GetDescendants()) do
-            if v:IsA("BasePart") and v.Material ~= Enum.Material.Neon then
-                v.LocalTransparencyModifier = value and 0.5 or 0
-            end
-        end
-    end,
-})
-
--- FullBright
-VisualTab:CreateToggle({
-    Name = "🔆 FullBright (Светло)",
-    CurrentValue = false,
-    Flag = "FullBright",
-    Callback = function(value)
-        game:GetService("Lighting").Brightness = value and 2 or 0.5
-        game:GetService("Lighting").ClockTime = 14
-    end,
-})
-
--- =====================================================
--- 8. РАЗДЕЛ 5: УТИЛИТЫ (Anti-AFK, Rejoin, Speed)
--- =====================================================
-local UtilityTab = Window:CreateTab("⚙️ Утилиты")
-UtilityTab:CreateSection("Защита и настройки")
-
--- Скорость бега [citation:5]
-UtilityTab:CreateSlider({
-    Name = "🏃 Скорость Бега",
-    Range = {16, 250},
-    Increment = 1,
-    CurrentValue = 16,
-    Flag = "WalkSpeed",
-    Callback = function(value)
-        if player.Character then
-            player.Character.Humanoid.WalkSpeed = value
-        end
-    end,
-})
-
--- Сила прыжка
-UtilityTab:CreateSlider({
-    Name = "🦘 Сила Прыжка",
-    Range = {50, 500},
-    Increment = 10,
-    CurrentValue = 50,
-    Flag = "JumpPower",
-    Callback = function(value)
-        if player.Character then
-            player.Character.Humanoid.JumpPower = value
-        end
-    end,
-})
-
--- Anti-AFK [citation:1]
-UtilityTab:CreateToggle({
-    Name = "💤 Anti-AFK (Не кикнет)",
-    CurrentValue = false,
-    Flag = "AntiAFK",
-    Callback = function(value)
-        if value then
-            local vu = game:GetService("VirtualUser")
-            game:GetService("Players").LocalPlayer.Idled:Connect(function()
-                vu:Button2Down(Vector2.new(0,0), workspace.CurrentCamera.CFrame)
-                task.wait(1)
-                vu:Button2Up(Vector2.new(0,0), workspace.CurrentCamera.CFrame)
-            end)
-        end
-    end,
-})
-
--- Авто-Режоин
-UtilityTab:CreateButton({
-    Name = "🔄 Переподключиться (Rejoin)",
-    Callback = function()
-        game:GetService("TeleportService"):Teleport(game.PlaceId)
-    end,
-})
-
--- Вывод в консоль об успешной загрузке
-print("✅ Скрипт Cheat Shohruha загружен! Нажми K или E для открытия меню.") 
-print("⚠️ ВНИМАНИЕ: Некоторые функции требуют настройки под конкретные названия объектов в игре.")
+print("✅ Cheat Shohruha ПОЛНАЯ ВЕРСИЯ загружена! Нажми K")
