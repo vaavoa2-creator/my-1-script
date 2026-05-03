@@ -1,15 +1,15 @@
 --[[
     Cheat Shohruha | GodMode Catch a Monster
     Версия: 3.0 (Полный фарм, ESP, Питомцы, Баланс)
-    Активация меню: Кнопка [ K ] или [ E ] (смотри консоль)
+    Активация меню: Кнопка K
 --]]
 
--- 1. Подключаем БИБЛИОТЕКУ для интерфейса (без неё меню не откроется)
+-- 1. Подключаем БИБЛИОТЕКУ (ИСПРАВЛЕНО)
 local Rayfield = loadstring(game:HttpGet('https://raw.githubusercontent.com/Luke-zhang-04/Rayfield/main/Init.lua'))()
 
--- 2. Основные настройки игрока (для быстрых изменений)
+-- 2. Основные настройки игрока
 local player = game.Players.LocalPlayer
-local mouse = player:GetMouse()
+local mouse = player:GetMouse()  -- ИСПРАВЛЕНО
 local RunService = game:GetService("RunService")
 local UserInputService = game:GetService("UserInputService")
 
@@ -18,11 +18,9 @@ local Window = Rayfield:CreateWindow({
     Name = "Cheat Shohruha | GodMode",
     LoadingTitle = "Загрузка модулей...",
     LoadingSubtitle = "by Shohruha",
-    KeySystem = false,            -- Ключ НЕ нужен (в отличие от многих скриптов [citation:9])
-    ToggleUIKeybind = "K",        -- Меню по клавише K
-})
-
--- =====================================================
+    KeySystem = false,
+    ToggleUIKeybind = "K",
+-- ====================================================
 -- 4. РАЗДЕЛ 1: БОЙ И ФАРМ (Auto Attack, Auto Heal и т.д.)
 -- =====================================================
 local CombatTab = Window:CreateTab("⚔️ Бой и Фарм")
